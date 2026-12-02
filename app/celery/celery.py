@@ -37,11 +37,8 @@ class TaskUrgency(enum.Enum):
 gv_chill_queue = Queue(TaskUrgency.CHILL.queue_name())
 gv_reactive_queue = Queue(TaskUrgency.REACTIVE.queue_name())
 gv_interactive_queue = Queue(TaskUrgency.INTERACTIVE.queue_name())
-osf_high_queue = Queue(
-    "external_high", no_declare=True
-)  # this queue must be declared by osf's celery
-osf_low_queue = Queue(
-    "external_low", no_declare=True
+osf_external_queue = Queue(
+    "OSF_EXTERNAL", no_declare=True
 )  # this queue must be declared by osf's celery
 
 app = Celery(
@@ -64,8 +61,8 @@ app = Celery(
         "stress_testing.scenario": {"queue": gv_chill_queue},
         "stress_testing.simulated_workload": {"queue": gv_chill_queue},
         "stress_testing.start_celery_stress_test": {"queue": gv_chill_queue},
-        "osf.*": {"queue": osf_high_queue},
-        "website.*": {"queue": osf_high_queue},
+        "osf.*": {"queue": osf_external_queue},
+        "website.*": {"queue": osf_external_queue},
     },
     include=[
         "addon_service.tasks",
