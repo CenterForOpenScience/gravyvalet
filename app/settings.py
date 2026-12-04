@@ -18,7 +18,6 @@ if env.SENTRY_DSN:
     else:
         sentry_sdk.init(
             dsn=env.SENTRY_DSN,
-            environment=env.OSF_BASE_URL,
             # Same as the default in sentry-sdk 2.x. From 3.x it is no longer a default integration
             # and creates events from logger.error() and above only with event_level set
             integrations=[LoggingIntegration(event_level=logging.ERROR)],
