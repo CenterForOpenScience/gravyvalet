@@ -17,7 +17,6 @@ if env.SENTRY_DSN:
     else:
         sentry_sdk.init(
             dsn=env.SENTRY_DSN,
-            environment=env.OSF_BASE_URL,
         )
 
 if env.NEW_RELIC_CONFIG_FILE:

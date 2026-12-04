@@ -2,6 +2,11 @@
 
 We follow the CalVer (https://calver.org/) versioning scheme: YY.MINOR.MICRO.
 
+26.2.1 (2026-12-04)
+===================
+
+- Stop overriding Sentry environment with host url
+
 26.2.0 (2026-11-02)
 ===================
 
