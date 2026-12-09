@@ -287,11 +287,11 @@ DJ_CELERY_PANEL_SETTINGS = {
 
 # Store Celery results and workflow chord state in Django's database, as OSF does.
 CELERY_RESULT_BACKEND = "django-db"
-# Results are stored only for tasks setting ignore_result=False, but errors for every task
+# When enabled, results are stored only for tasks setting ignore_result=False, but errors for every task
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED = True
-# Also store task names, args, workers and tracebacks, which the dj-celery-panel task list shows
-CELERY_RESULT_EXTENDED = True
+# When enabled, also stores task names, args, workers and tracebacks, which the dj-celery-panel task list shows
+CELERY_RESULT_EXTENDED = env.CELERY_RESULT_EXTENDED
 # Unset by default to save a write per task; applies only to tasks storing results
 CELERY_TASK_TRACK_STARTED = env.CELERY_TASK_TRACK_STARTED
 # Older results are deleted by celery.backend_cleanup, which beat runs daily at 04:00

@@ -69,6 +69,8 @@ OSF_BACKCHANNEL_QUEUE_NAME = os.environ.get(
 )
 # any non-empty value stores a STARTED state for tasks storing results, e.g. for testing
 CELERY_TASK_TRACK_STARTED = bool(os.environ.get("CELERY_TASK_TRACK_STARTED"))
+# any non-empty value stores additional task information in results table
+CELERY_RESULT_EXTENDED = bool(os.environ.get("CELERY_RESULT_EXTENDED"))
 
 SILKY_PYTHON_PROFILER = os.environ.get("SILKY_PYTHON_PROFILER", False)
 
