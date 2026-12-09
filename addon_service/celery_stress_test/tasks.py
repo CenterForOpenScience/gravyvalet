@@ -196,7 +196,7 @@ if celery_app.finalized:
     register_test_signal_handlers(sender=celery_app)
 
 
-@shared_task(name="stress_testing.cleanup_history")
+@shared_task(name="stress_testing.cleanup_history", ignore_result=False)
 def cleanup_history():
     """Apply the configured retention period to terminal suites."""
     call_command("cleanup_celery_tests")

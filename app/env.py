@@ -67,6 +67,8 @@ GV_QUEUE_NAME_PREFIX = os.environ.get("GV_QUEUE_NAME_PREFIX", "gravyvalet_tasks"
 OSF_BACKCHANNEL_QUEUE_NAME = os.environ.get(
     "OSF_BACKCHANNEL_QUEUE_NAME", "account_status_changes"
 )
+# any non-empty value stores a STARTED state for tasks storing results, e.g. for testing
+CELERY_TASK_TRACK_STARTED = bool(os.environ.get("CELERY_TASK_TRACK_STARTED"))
 
 SILKY_PYTHON_PROFILER = os.environ.get("SILKY_PYTHON_PROFILER", False)
 
