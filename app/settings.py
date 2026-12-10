@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 from pathlib import Path
 
 from celery.schedules import crontab
@@ -273,20 +274,27 @@ OSF_SENSITIVE_DATA_SALT = env.OSF_SENSITIVE_DATA_SALT
 # amqp/celery
 
 AMQP_BROKER_URL = env.AMQP_BROKER_URL
-OSF_BACKCHANNEL_QUEUE_NAME = env.OSF_BACKCHANNEL_QUEUE_NAME
 GV_QUEUE_NAME_PREFIX = env.GV_QUEUE_NAME_PREFIX
 
 DJ_CELERY_PANEL_SETTINGS = {
     "queues_backend": "app.celery.panel.RoutedTasksQueuesBackend",
-    # Keep the task list based on live worker inspection.
-    "tasks_backend": "dj_celery_panel.celery_utils.CeleryTasksInspectBackend",
+    # Task history from the django-db result backend, as OSF uses
+    "tasks_backend": "dj_celery_panel.celery_utils.CeleryTasksDjangoCeleryResultsBackend",
     # Beat runs DatabaseScheduler, so the database holds the effective schedule
     "periodic_tasks_backend": "dj_celery_panel.celery_utils.CeleryPeriodicTasksDjangoCeleryBeatBackend",
 }
 
 # Store Celery results and workflow chord state in Django's database, as OSF does.
 CELERY_RESULT_BACKEND = "django-db"
-CELERY_TASK_IGNORE_RESULT = True  # Scenario tasks explicitly opt in.
+# When enabled, results are stored only for tasks setting ignore_result=False, but errors for every task
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED = True
+# When enabled, also stores task names, args, workers and tracebacks, which the dj-celery-panel task list shows
+CELERY_RESULT_EXTENDED = env.CELERY_RESULT_EXTENDED
+# Unset by default to save a write per task; applies only to tasks storing results
+CELERY_TASK_TRACK_STARTED = env.CELERY_TASK_TRACK_STARTED
+# Older results are deleted by celery.backend_cleanup, which beat runs daily at 04:00
+CELERY_RESULT_EXPIRES = timedelta(days=3)
 CELERY_STRESS_TEST_QUEUES = tuple(
     f"{GV_QUEUE_NAME_PREFIX}.{urgency}"
     for urgency in ("INTERACTIVE", "REACTIVE", "CHILL")
