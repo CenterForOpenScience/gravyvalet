@@ -47,7 +47,7 @@ def refresh_addon_tokens_for_external_service(
             account.refresh_oauth_access_token__blocking(force=True)
 
 
-@celery.shared_task
+@celery.shared_task(ignore_result=False)
 def refresh_addon_tokens(addons=None, rate_limit=(5, 1), fake=True):
     for addon in addons:
         days = math.ceil(int(addons[addon]) * 0.75)
