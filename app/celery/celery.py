@@ -1,24 +1,17 @@
 import enum
 import logging
 
-from celery import (
-    Celery,
-    bootsteps,
-)
+from celery import Celery
 from celery.signals import (
     beat_init,
     worker_init,
 )
-from kombu import (
-    Consumer,
-    Queue,
-)
+from kombu import Queue
 
 from app.celery import checks
 from app.env import (
     AMQP_BROKER_URL,
     GV_QUEUE_NAME_PREFIX,
-    OSF_BACKCHANNEL_QUEUE_NAME,
 )
 
 
@@ -50,7 +43,6 @@ app = Celery(
     ),
     task_routes={
         "addon_service.tasks.invocation.*": {"queue": gv_interactive_queue},
-        "addon_service.tasks.osf_backchannel.*": {"queue": gv_reactive_queue},
         "addon_service.tasks.key_rotation.*": {"queue": gv_chill_queue},
         "addon_service.tasks.clear_expired_sessions.*": {"queue": gv_chill_queue},
         "addon_service.management.commands.refresh_addon_tokens.*": {
@@ -118,28 +110,3 @@ def check_periodic_tasks(sender, **kwargs):
             "[Celery Config Check] Enabled periodic tasks running unregistered Celery tasks: %s",
             unregistered,
         )
-
-
-###
-# additional consumer for custom (non-celery) messages from osf
-
-
-class OsfBackchannelConsumerStep(bootsteps.ConsumerStep):
-    def get_consumers(self, channel):
-        from addon_service.tasks import osf_backchannel
-
-        def _enqueue_handler_task(body, message):
-            osf_backchannel.get_handler_signature(body).delay()
-            message.ack()
-
-        return [
-            Consumer(
-                channel,
-                queues=[Queue(OSF_BACKCHANNEL_QUEUE_NAME)],
-                callbacks=[_enqueue_handler_task],
-                accept=["json"],
-            ),
-        ]
-
-
-# app.steps["consumer"].add(OsfBackchannelConsumerStep)
