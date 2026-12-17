@@ -5,8 +5,14 @@ import os
 import sys
 
 
+def _get_bool_env(name: str, default: bool = False) -> bool:
+    """Read a boolean environment variable, using the default when unset."""
+    value = os.environ.get(name, str(default)).strip().lower()
+    return value in ("1", "true", "yes", "on")
+
+
 TESTING = "test" in sys.argv
-DEBUG = bool(os.environ.get("DEBUG"))  # any non-empty value enables debug mode
+DEBUG = _get_bool_env("DEBUG")
 SECRET_KEY = os.environ.get("SECRET_KEY")  # used by django for cryptographic signing
 ALLOWED_HOSTS = list(filter(bool, os.environ.get("ALLOWED_HOSTS", "").split(",")))
 CORS_ALLOWED_ORIGINS = tuple(
@@ -49,10 +55,10 @@ OSF_API_BASE_URL = os.environ.get("OSF_API_BASE_URL", "https://api.osf.example")
 OSF_AUTH_COOKIE_NAME = os.environ.get("OSF_AUTH_COOKIE_NAME", "osf")
 OSF_AUTH_COOKIE_SECRET = os.environ.get("OSF_AUTH_COOKIE_SECRET", "CHANGEME")
 SESSION_COOKIE_DOMAIN = os.environ.get("SESSION_COOKIE_DOMAIN", None)
-SESSION_COOKIE_SECURE = os.environ.get(
+SESSION_COOKIE_SECURE = _get_bool_env(
     "SESSION_COOKIE_SECURE", True
 )  # Change to False for local dev
-SESSION_COOKIE_HTTPONLY = os.environ.get("SESSION_COOKIE_HTTPONLY", True)
+SESSION_COOKIE_HTTPONLY = _get_bool_env("SESSION_COOKIE_HTTPONLY", True)
 SESSION_COOKIE_SAMESITE = os.environ.get(
     "SESSION_COOKIE_SAMESITE", "None"
 )  # Change to "Lax" for local dev
@@ -64,12 +70,16 @@ AMQP_BROKER_URL = os.environ.get(
     "AMQP_BROKER_URL", "amqp://guest:guest@192.168.168.167:5672"
 )
 GV_QUEUE_NAME_PREFIX = os.environ.get("GV_QUEUE_NAME_PREFIX", "gravyvalet_tasks")
-# any non-empty value stores a STARTED state for tasks storing results, e.g. for testing
-CELERY_TASK_TRACK_STARTED = bool(os.environ.get("CELERY_TASK_TRACK_STARTED"))
-# any non-empty value stores additional task information in results table
-CELERY_RESULT_EXTENDED = bool(os.environ.get("CELERY_RESULT_EXTENDED"))
+CELERY_TASK_IGNORE_RESULT = _get_bool_env("CELERY_TASK_IGNORE_RESULT", True)
+CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED = _get_bool_env(
+    "CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED", True
+)
+# Track the STARTED state for tasks storing results, e.g. for testing.
+CELERY_TASK_TRACK_STARTED = _get_bool_env("CELERY_TASK_TRACK_STARTED")
+# Store additional task information in the results table.
+CELERY_RESULT_EXTENDED = _get_bool_env("CELERY_RESULT_EXTENDED")
 
-SILKY_PYTHON_PROFILER = os.environ.get("SILKY_PYTHON_PROFILER", False)
+SILKY_PYTHON_PROFILER = _get_bool_env("SILKY_PYTHON_PROFILER")
 
 ###
 # credentials encryption secrets and parameters
