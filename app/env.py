@@ -70,6 +70,10 @@ AMQP_BROKER_URL = os.environ.get(
     "AMQP_BROKER_URL", "amqp://guest:guest@192.168.168.167:5672"
 )
 GV_QUEUE_NAME_PREFIX = os.environ.get("GV_QUEUE_NAME_PREFIX", "gravyvalet_tasks")
+CELERY_TASK_IGNORE_RESULT = _get_bool_env("CELERY_TASK_IGNORE_RESULT", True)
+CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED = _get_bool_env(
+    "CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED", True
+)
 # Track the STARTED state for tasks storing results, e.g. for testing.
 CELERY_TASK_TRACK_STARTED = _get_bool_env("CELERY_TASK_TRACK_STARTED")
 # Store additional task information in the results table.
